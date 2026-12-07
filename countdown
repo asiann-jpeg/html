@@ -1,0 +1,66 @@
+<!-- Google Sites: use Insert → Embed → Embed code -->
+<style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; background: #080a0b; color: #f4f6f3;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .countdown {
+      --accent: #c7ff59;
+      width: min(100%, 760px); padding: clamp(28px, 6vw, 58px);
+      border: 1px solid rgba(255,255,255,.10); border-radius: 24px;
+      background: radial-gradient(ellipse at 50% -30%, rgba(199,255,89,.10), transparent 58%), #0e1111;
+      box-shadow: 0 24px 80px rgba(0,0,0,.28);
+      text-align: center; overflow: hidden;
+    }
+    .countdown__eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+    .countdown__title { margin: 0; font-size: clamp(25px, 5vw, 40px); font-weight: 550; letter-spacing: -.045em; line-height: 1.1; }
+    .countdown__date { margin: 12px 0 0; color: #929a95; font-size: 13px; letter-spacing: .02em; }
+    .countdown__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 2.2vw, 22px); margin: clamp(34px, 6vw, 52px) 0 30px; }
+    .countdown__unit { min-width: 0; }
+    .countdown__number { display: block; font-variant-numeric: tabular-nums; font-size: clamp(35px, 9vw, 76px); font-weight: 520; letter-spacing: -.065em; line-height: 1; }
+    .countdown__label { display: block; margin-top: 11px; color: #8f9892; font-size: 10px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; }
+    .countdown__rule { height: 1px; width: 100%; background: linear-gradient(90deg, transparent, rgba(199,255,89,.55), transparent); }
+    .countdown__status { margin: 17px 0 0; color: #8f9892; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+    @media (max-width: 420px) { .countdown { border-radius: 18px; padding: 29px 18px; } .countdown__grid { gap: 5px; } .countdown__label { font-size: 9px; letter-spacing: .12em; } }
+    @media (prefers-reduced-motion: no-preference) { .countdown__number { transition: opacity .18s ease; } }
+</style>
+  <section class="countdown" data-target="2027-01-01T00:00:00-08:00" data-title="The new year">
+  <p class="countdown__eyebrow">Coming up</p>
+  <h1 class="countdown__title">The new year</h1>
+  <p class="countdown__date"></p>
+  <div class="countdown__grid" role="timer" aria-live="off">
+    <div class="countdown__unit"><span class="countdown__number" data-unit="days">000</span><span class="countdown__label">Days</span></div>
+    <div class="countdown__unit"><span class="countdown__number" data-unit="hours">00</span><span class="countdown__label">Hours</span></div>
+    <div class="countdown__unit"><span class="countdown__number" data-unit="minutes">00</span><span class="countdown__label">Minutes</span></div>
+    <div class="countdown__unit"><span class="countdown__number" data-unit="seconds">00</span><span class="countdown__label">Seconds</span></div>
+  </div>
+  <div class="countdown__rule"></div>
+  <p class="countdown__status">Time is moving</p>
+</section>
+<script>
+  (() => {
+    const pad = (n, width) => String(n).padStart(width, '0');
+    const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' });
+    document.querySelectorAll('.countdown[data-target]').forEach(card => {
+      const target = new Date(card.dataset.target);
+      if (Number.isNaN(target.getTime())) return;
+      if (card.dataset.title) card.querySelector('.countdown__title').textContent = card.dataset.title;
+      card.querySelector('.countdown__date').textContent = dateFmt.format(target);
+      const fields = Object.fromEntries(['days','hours','minutes','seconds'].map(unit => [unit, card.querySelector(`[data-unit="${unit}"]`)]));
+      const tick = () => {
+        let left = Math.max(0, target.getTime() - Date.now());
+        const days = Math.floor(left / 86400000); left %= 86400000;
+        const hours = Math.floor(left / 3600000); left %= 3600000;
+        const minutes = Math.floor(left / 60000); left %= 60000;
+        const seconds = Math.floor(left / 1000);
+        fields.days.textContent = pad(days, 3); fields.hours.textContent = pad(hours, 2);
+        fields.minutes.textContent = pad(minutes, 2); fields.seconds.textContent = pad(seconds, 2);
+        if (target.getTime() <= Date.now()) card.querySelector('.countdown__status').textContent = 'The moment is here';
+      };
+      tick(); setInterval(tick, 1000);
+    });
+  })();
+</script>
